@@ -1,6 +1,6 @@
-# p6m7g8-actions/p6-gh-pr-auto-approve
+# p6m7g8-actions/p6-gh-pr-approve
 
-- [p6m7g8-actions/p6-gh-pr-auto-approve](#p6m7g8-actionsp6-gh-pr-auto-approve)
+- [p6m7g8-actions/p6-gh-pr-approve](#p6m7g8-actionsp6-gh-pr-approve)
   - [Usage](#usage)
   - [Requirements](#requirements)
   - [Inputs](#inputs)
@@ -75,7 +75,7 @@ authored by the same account that holds `bot_token`. Approving those with
 `bot_token` always failed with
 `Unprocessable Entity: "Review Can not approve your own pull request"`, which is
 one of the two reasons distribution PRs never merged. The other was unsigned
-commits; see `p6m7g8-actions/p6-gh-distributor`. `github-actions[bot]` is never
+commits; see `p6m7g8-actions/p6-gh-workflow-distribute`. `github-actions[bot]` is never
 the author in this fleet, so it can approve what the bot cannot.
 
 One consequence: a bot-authored PR is approved by `github-actions[bot]`, which

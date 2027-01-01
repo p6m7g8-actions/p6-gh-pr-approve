@@ -36,12 +36,43 @@ runs:
       with:
         github-token: ${{ github.token }}
 
+    # User owned repos (pgollucci/*) have no org secrets, so bot_token is empty
+    # there. They also have no merge queue and the owner merges by hand, so an
+    # approval is not needed. Detect the empty token and skip with a notice
+    # instead of failing with "Parameter token or opts.auth is required".
+    - name: Check approval token
+      id: pat
+      shell: bash
+      env:
+        BOT_TOKEN: ${{ inputs.bot_token }}
+      run: |
+        if [ -n "${BOT_TOKEN}" ]; then
+          echo "present=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "present=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Skip auto-approve without a token
+      if: >-
+        ${{ steps.pat.outputs.present != 'true'
+        && !github.event.pull_request.draft
+        && !contains(github.event.pull_request.labels.*.name, 'do-not-merge')
+        && github.event.pull_request.user.login != inputs.bot
+        && (contains(github.event.pull_request.labels.*.name, 'auto-approve')
+        || github.event.pull_request.user.login == inputs.owner) }}
+      shell: bash
+      env:
+        REPO: ${{ github.repository }}
+      run: |
+        echo "::notice::no approval token available for ${REPO}; skipping auto-approve (a human reviews and merges)"
+
     # Everyone else keeps the PAT, so the approval carries the bot identity that
     # rulesets and reviewers expect.
     - name: Auto Approve a PR
       uses: hmarr/auto-approve-action@v4.0.0
       if: >-
-        ${{ !github.event.pull_request.draft
+        ${{ steps.pat.outputs.present == 'true'
+        && !github.event.pull_request.draft
         && !contains(github.event.pull_request.labels.*.name, 'do-not-merge')
         && github.event.pull_request.user.login != inputs.bot
         && (contains(github.event.pull_request.labels.*.name, 'auto-approve')
